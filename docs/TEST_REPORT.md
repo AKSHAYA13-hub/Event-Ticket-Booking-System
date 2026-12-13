@@ -1,5 +1,43 @@
 # Test report
 
+## Update after the "Cannot reach the server" fix (2026-12-13)
+
+Run on Linux with Python 3.12.3 and Node v22.23.5, from a fresh virtual environment and `npm ci`. Not yet run on Windows.
+
+**Root cause:** `backend/.env` did not exist and `SECRET_KEY` has no default, so `import app.main` raised a `ValidationError`, uvicorn exited, and the browser saw no server at all. The old tests passed anyway because `conftest.py` sets `SECRET_KEY` before the app is imported. The backend now creates `backend/.env` with a random key on first start (`app/core/config.py`, `app/init_env.py`), ignores unknown `.env` entries, and allows any local Vite port through CORS.
+
+| Check | Result |
+|---|---|
+| Backend `pytest` | 83 passed (74 before, plus 9 in `tests/test_startup.py`) |
+| Frontend `npm test` | 36 passed |
+| `npm run build` | Succeeds |
+| `npm run lint` | 2 warnings, both already present in `AuthContext.jsx`, 0 errors |
+| Start uvicorn with no `.env` and no `SECRET_KEY` | Starts, writes `.env`, creates `tickets.db`, `/docs` returns 200, `/api/health` returns ok |
+| Same start on the original code | Fails with `secret_key: Field required`; the new startup test fails the same way |
+
+Live checks over real HTTP against that server: all 13 documented routes plus `/api/health` appear in `/openapi.json`; CORS preflight is allowed for `localhost:5173`, `127.0.0.1:5173` and `localhost:5174` and refused for an unrelated origin; register returns 201 and a duplicate email 409; a short password returns 422; wrong password and unknown email both return 401; login returns a three-part JWT; `/me` returns 200 with the token and 401 without or with a forged one; a normal user creating an event gets 403; booking 3 tickets takes seats from 450 to 447; asking for too many seats returns 409; another user cancelling the booking gets 403; the owner cancelling returns the seats to 450; cancelling twice returns 409; an admin can add seats and create an event; after restarting the server the key is unchanged, the old token still works and the booking is still there.
+
+Front end against the live server (the real `App`, real Axios and XHR with CORS enforced, in jsdom, not a real browser because none could be installed in the sandbox): a wrong login shows "Invalid email or password", registration signs the new user in and stores a JWT, the seeded events load, 2 tickets are booked, the booking appears in My Bookings and is cancelled, and logout clears the token.
+
+---
+
+## Update after the redesign and sample events (2026-12-13)
+
+Run on Linux with Python 3.13.18 and Node v22.23.5.
+
+| Check | Result |
+|---|---|
+| Backend `pytest` | 74 passed (69 before, plus 5 for the seed script) |
+| Frontend `npm test` | 36 passed (27 before, plus 9 for chips, hero search, featured/upcoming split, image mapping and the details page) |
+| `npm run build` | Succeeds |
+| `npm run lint` | 2 warnings, both already present in `AuthContext.jsx` |
+
+Browser run against a fresh SQLite file (Chromium, scripted): the seed loaded 15 events and a second run added 0; all 15 appear on the home page with loading images; name search, category chip, and venue plus price filters work; a user can register, book 2 tickets (seats 500 to 498), see the booking, and cancel it (seats back to 500); a non-admin is redirected from `/admin`; an admin can create, add seats to, edit and delete an event; no horizontal scroll at 390 px width. The only console errors came from the sandbox blocking Google Fonts, which the app does not need to work.
+
+The earlier report from before the redesign follows unchanged.
+
+---
+
 Run on 2026-12-13 in Linux with Python 3.11.18 and Node v22.23.5. Not yet run on Windows.
 
 ## Backend (pytest)

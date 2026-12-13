@@ -1,8 +1,10 @@
 export function Alert({ kind = 'error', children }) {
   if (!children) return null
-  const style = kind === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+  const style = kind === 'error'
+    ? 'border-red-400/40 bg-red-500/10 text-red-200'
+    : 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
   return (
-    <div role={kind === 'error' ? 'alert' : 'status'} className={`rounded-lg border px-4 py-3 text-sm ${style}`}>
+    <div role={kind === 'error' ? 'alert' : 'status'} className={`animate-pop rounded-xl border px-4 py-3 text-sm ${style}`}>
       {children}
     </div>
   )
@@ -10,17 +12,17 @@ export function Alert({ kind = 'error', children }) {
 
 export function Spinner({ label = 'Loading' }) {
   return (
-    <div className="flex justify-center py-16" aria-label={label} role="progressbar">
-      <span className="size-9 animate-spin rounded-full border-4 border-ink/15 border-t-ink" />
+    <div className="flex justify-center py-20" aria-label={label} role="progressbar">
+      <span className="size-10 animate-spin rounded-full border-4 border-white/10 border-t-sun" />
     </div>
   )
 }
 
 export function EmptyState({ title, children }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-ink/20 px-6 py-14 text-center">
+    <div className="rounded-2xl border-2 border-dashed border-white/15 bg-white/[0.03] px-6 py-16 text-center">
       <h2 className="font-display text-xl font-bold">{title}</h2>
-      <div className="mt-2 text-ink/70">{children}</div>
+      <div className="mt-2 text-muted">{children}</div>
     </div>
   )
 }

@@ -30,6 +30,39 @@ describe('EventsPage', () => {
     expect(search).toHaveBeenCalledWith({ category: 'comedy' })
   })
 
+  it('searches by category chip', async () => {
+    vi.spyOn(api, 'listEvents').mockResolvedValue([makeEvent()])
+    const search = vi.spyOn(api, 'searchEvents').mockResolvedValue([makeEvent({ category: 'Music' })])
+    renderWithApp(<EventsPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Music' }))
+
+    expect(search).toHaveBeenCalledWith({ category: 'Music' })
+    expect(await screen.findByText('1 event found')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Music' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('searches by event name from the hero search bar', async () => {
+    vi.spyOn(api, 'listEvents').mockResolvedValue([])
+    const search = vi.spyOn(api, 'searchEvents').mockResolvedValue([])
+    renderWithApp(<EventsPage />)
+
+    await userEvent.type(screen.getByLabelText('Event name'), 'cricket')
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(search).toHaveBeenCalledWith({ name: 'cricket' })
+  })
+
+  it('splits events into featured and upcoming without repeating any', async () => {
+    const events = [1, 2, 3, 4, 5].map((id) => makeEvent({ id, code: `E-${id}`, name: `Show ${id}` }))
+    vi.spyOn(api, 'listEvents').mockResolvedValue(events)
+    renderWithApp(<EventsPage />)
+
+    expect(await screen.findByRole('heading', { name: 'Featured events' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
+    for (const event of events) expect(screen.getAllByText(event.name)).toHaveLength(1)
+  })
+
   it('shows a load error with a retry', async () => {
     vi.spyOn(api, 'listEvents').mockRejectedValue({})
     renderWithApp(<EventsPage />)

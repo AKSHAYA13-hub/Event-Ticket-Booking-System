@@ -6,10 +6,25 @@ export const formatMoney = (value) => money.format(value)
 export const formatDateTime = (value) =>
   new Date(value).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
 
+/** The pieces the cards show separately: weekday, day, month, year and time. */
+export function dateParts(value) {
+  const date = new Date(value)
+  return {
+    weekday: date.toLocaleString('en-GB', { weekday: 'long' }),
+    day: date.getDate(),
+    month: date.toLocaleString('en-GB', { month: 'short' }),
+    year: date.getFullYear(),
+    time: date.toLocaleString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }),
+  }
+}
+
 export function eventStatus(event, now) {
   if (new Date(event.date_time).getTime() <= now) return 'started'
   return event.seats_available < 1 ? 'soldOut' : 'open'
 }
+
+/** Few seats left: used to nudge people to book. */
+export const isSellingFast = (event) => event.seats_available > 0 && event.seats_available <= 25
 
 /** Drops blank filters and turns the two dates into a range covering whole local days. */
 export function buildSearchParams(filters) {

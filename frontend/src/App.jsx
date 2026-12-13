@@ -1,5 +1,6 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
 import { EmptyState } from './components/Feedback'
+import Footer from './components/Footer'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
@@ -17,7 +18,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Navbar />
-        <main className="mx-auto max-w-6xl px-4 py-8">
+        <main className="min-h-[70vh]">
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -25,9 +26,14 @@ export default function App() {
             <Route path="/events/:id" element={protect(<EventDetailsPage />)} />
             <Route path="/bookings" element={protect(<MyBookingsPage />)} />
             <Route path="/admin" element={protect(<AdminPage />, true)} />
-            <Route path="*" element={<EmptyState title="Page not found"><Link to="/" className="underline">Go to events</Link></EmptyState>} />
+            <Route path="*" element={
+              <div className="container-x py-16">
+                <EmptyState title="Page not found"><Link to="/" className="font-semibold text-sun hover:underline">Go to events</Link></EmptyState>
+              </div>
+            } />
           </Routes>
         </main>
+        <Footer />
       </BrowserRouter>
     </AuthProvider>
   )

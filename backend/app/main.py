@@ -21,7 +21,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",")],
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()],
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_methods=["*"],
     allow_headers=["Authorization", "Content-Type"],
 )
@@ -30,6 +31,12 @@ app.add_middleware(
 @app.exception_handler(DomainError)
 def handle_domain_error(_request: Request, error: DomainError):
     return JSONResponse({"detail": error.message}, status_code=error.status_code)
+
+
+@app.get("/api/health", tags=["health"])
+def health():
+    """Lets the frontend, scripts and humans check that the API is up."""
+    return {"status": "ok"}
 
 
 app.include_router(auth.router)

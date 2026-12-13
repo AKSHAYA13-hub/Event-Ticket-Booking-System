@@ -1,22 +1,87 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #221c45;
-  --color-sun: #ffbe0b;
-  --color-paper: #f1f0f7;
+  /* Navy / purple surfaces, orange / yellow accents */
+  --color-night: #0b0920;
+  --color-night-2: #120e33;
+  --color-surface: #1a1548;
+  --color-surface-2: #251e5e;
+  --color-ink: #f4f2ff;
+  --color-muted: #a9a5d6;
+  --color-sun: #ffc933;
+  --color-flame: #ff7a1a;
+  --color-violet: #8b5cf6;
+  --color-line: rgb(255 255 255 / 0.1);
+
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pop: pop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+    50% { transform: translateY(-12px) rotate(var(--tilt, 0deg)); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
 }
 
-body { @apply bg-paper text-ink min-h-screen antialiased; }
+html { scroll-behavior: smooth; }
+
+body {
+  @apply min-h-screen font-sans text-ink antialiased;
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(900px 520px at 88% -8%, rgb(139 92 246 / 0.32), transparent 70%),
+    radial-gradient(700px 480px at -6% 18%, rgb(255 122 26 / 0.12), transparent 70%),
+    radial-gradient(800px 600px at 50% 110%, rgb(139 92 246 / 0.18), transparent 70%);
+  background-attachment: fixed;
+}
+
+::selection { background: var(--color-flame); color: #fff; }
 
 @layer components {
+  .container-x { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+  .glass { @apply border border-line bg-surface/60 backdrop-blur-xl; }
+  .card { @apply rounded-2xl border border-line bg-surface/70 shadow-xl shadow-black/20; }
+  .card-lift { @apply transition duration-300 hover:-translate-y-1.5 hover:border-sun/40 hover:shadow-2xl hover:shadow-flame/10; }
+
+  .gradient-text { @apply bg-clip-text text-transparent; background-image: linear-gradient(95deg, var(--color-sun), var(--color-flame) 60%, #ff5d8f); }
+  .gradient-bg { background-image: linear-gradient(95deg, var(--color-sun), var(--color-flame)); }
+
   /* Tailwind v4 cannot @apply a custom class, so shared styles use grouped selectors. */
-  .btn-primary, .btn-secondary, .btn-danger { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink; }
-  .btn-primary { @apply bg-sun text-ink hover:brightness-95 disabled:bg-slate-200 disabled:text-slate-500; }
-  .btn-secondary { @apply border border-ink/25 bg-white hover:bg-ink/5; }
-  .btn-danger { @apply bg-red-700 text-white hover:bg-red-800; }
-  .input, .field input, .field select { @apply rounded-lg border border-ink/25 bg-white px-3 py-2 text-base focus:outline-2 focus:outline-ink; }
-  .field { @apply flex min-w-0 flex-col gap-1 text-sm font-medium; }
+  .btn-primary, .btn-secondary, .btn-danger, .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun active:scale-[0.98];
+  }
+  .btn-primary { background-image: linear-gradient(95deg, var(--color-sun), var(--color-flame)); @apply text-night shadow-lg shadow-flame/25 hover:brightness-110 hover:shadow-flame/40 disabled:bg-none disabled:bg-white/10 disabled:text-muted disabled:shadow-none; }
+  .btn-secondary { @apply border border-white/20 bg-white/5 text-ink hover:border-white/40 hover:bg-white/10 disabled:opacity-50; }
+  .btn-ghost { @apply text-muted hover:bg-white/10 hover:text-ink; }
+  .btn-danger { @apply bg-red-600 text-white hover:bg-red-500; }
+
+  .input, .field input, .field select {
+    @apply rounded-xl border border-white/15 bg-night/60 px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 transition focus:border-sun focus:outline-2 focus:outline-sun/40;
+    color-scheme: dark;
+  }
+  .field { @apply flex min-w-0 flex-col gap-1.5 text-sm font-medium text-muted; }
   .field input, .field select { @apply w-full min-w-0 font-normal; }
-  .ticket-tear { @apply border-l-2 border-dashed border-ink/20; }
+
+  .badge { @apply inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-night/70 px-3 py-1 text-xs font-semibold tracking-wide text-ink backdrop-blur; }
+  .chip { @apply rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm font-medium text-muted transition hover:border-sun/60 hover:text-ink aria-pressed:border-transparent aria-pressed:bg-sun aria-pressed:text-night; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.18em] text-sun; }
+
+  .reveal { animation: var(--animate-fade-up); }
+  .ticket-tear { @apply border-l-2 border-dashed border-white/15; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

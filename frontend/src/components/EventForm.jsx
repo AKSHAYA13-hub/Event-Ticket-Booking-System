@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { errorMessage } from '../api/client'
+import { CATEGORIES } from '../utils/eventMeta'
 import { toLocalInput } from '../utils/format'
 import { Alert } from './Feedback'
-import { CATEGORIES } from './SearchFilters'
 
 const FIELDS = [
   ['code', 'Event code', 'text'], ['name', 'Name', 'text'], ['venue', 'Venue', 'text'], ['category', 'Category', 'text'],
@@ -56,12 +56,16 @@ export default function EventForm({ event, onSubmit, onCancel }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-3 rounded-2xl bg-white p-4 shadow-lg shadow-ink/10 sm:grid-cols-2">
-      <h2 className="font-display text-xl font-bold sm:col-span-2">{event ? `Edit ${event.name}` : 'New event'}</h2>
+    <form onSubmit={submit} noValidate className="card animate-pop grid gap-4 p-6 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <p className="eyebrow">{event ? 'Editing' : 'Create'}</p>
+        <h2 className="font-display text-2xl font-bold">{event ? `Edit ${event.name}` : 'New event'}</h2>
+      </div>
       {FIELDS.map(([key, label, type]) => (
         <label key={key} className="field">
           {label}
           <input type={type} value={values[key]} list={key === 'category' ? 'categories' : undefined}
+            min={type === 'number' ? 0 : undefined}
             onChange={(e) => setValues({ ...values, [key]: e.target.value })} />
         </label>
       ))}
