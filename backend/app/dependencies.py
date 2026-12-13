@@ -8,14 +8,20 @@ from app.core.exceptions import ForbiddenError
 from app.core.security import decode_access_token
 from app.database import get_db
 from app.models import User
+from app.repositories.event_repository import EventRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.event_service import EventService
 
 bearer = HTTPBearer(auto_error=False)
 
 
 def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
     return AuthService(UserRepository(db))
+
+
+def get_event_service(db: Session = Depends(get_db)) -> EventService:
+    return EventService(EventRepository(db))
 
 
 def get_current_user(

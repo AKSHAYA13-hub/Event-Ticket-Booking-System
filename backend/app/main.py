@@ -8,7 +8,7 @@ from app import models  # noqa: F401  (registers tables on Base)
 from app.core.config import settings
 from app.core.exceptions import DomainError
 from app.database import Base, engine
-from app.routers import auth
+from app.routers import auth, events
 
 
 @asynccontextmanager
@@ -33,3 +33,4 @@ def handle_domain_error(_request: Request, error: DomainError):
 
 
 app.include_router(auth.router)
+app.include_router(events.router)
