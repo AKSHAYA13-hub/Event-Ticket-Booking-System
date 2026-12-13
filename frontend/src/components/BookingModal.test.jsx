@@ -26,6 +26,15 @@ describe('BookingModal', () => {
     expect(book).not.toHaveBeenCalled()
   })
 
+  it('clears the error once the count is edited', async () => {
+    open()
+    await submit('9')
+
+    await userEvent.type(screen.getByLabelText(/number of tickets/i), '{Backspace}2')
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('books and confirms', async () => {
     const book = vi.spyOn(api, 'book').mockResolvedValue({ tickets: 2, total_price: 1000 })
     const onBooked = vi.fn()

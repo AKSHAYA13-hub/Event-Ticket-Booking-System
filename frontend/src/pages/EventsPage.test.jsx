@@ -19,6 +19,17 @@ describe('EventsPage', () => {
     expect(await screen.findByText(/no events match/i)).toBeInTheDocument()
   })
 
+  it('can filter by a category outside the suggested list', async () => {
+    vi.spyOn(api, 'listEvents').mockResolvedValue([])
+    const search = vi.spyOn(api, 'searchEvents').mockResolvedValue([])
+    renderWithApp(<EventsPage />)
+
+    await userEvent.type(screen.getByLabelText('Category'), 'comedy')
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }))
+
+    expect(search).toHaveBeenCalledWith({ category: 'comedy' })
+  })
+
   it('shows a load error with a retry', async () => {
     vi.spyOn(api, 'listEvents').mockRejectedValue({})
     renderWithApp(<EventsPage />)
