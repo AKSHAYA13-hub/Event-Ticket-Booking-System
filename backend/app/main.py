@@ -1,12 +1,14 @@
-from app.routers import auth
-app.include_router(auth.router)
-
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app import models  # noqa: F401  (registers tables on Base)
+from app.core.config import settings
+from app.core.exceptions import DomainError
 from app.database import Base, engine
+from app.routers import auth
 
 
 @asynccontextmanager
@@ -17,3 +19,17 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Event Ticket Booking API", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",")],
+    allow_methods=["*"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+
+@app.exception_handler(DomainError)
+def handle_domain_error(_request: Request, error: DomainError):
+    return JSONResponse({"detail": error.message}, status_code=error.status_code)
+
+
+app.include_router(auth.router)
