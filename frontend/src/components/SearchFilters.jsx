@@ -3,7 +3,7 @@ import { useState } from 'react'
 export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre']
 const EMPTY = { name: '', venue: '', category: '', date_from: '', date_to: '', min_price: '', max_price: '' }
 const FIELDS = [
-  ['name', 'Event name', 'text'], ['venue', 'Venue', 'text'], ['category', 'Category', 'select'],
+  ['name', 'Event name', 'text'], ['venue', 'Venue', 'text'], ['category', 'Category', 'text'],
   ['date_from', 'From date', 'date'], ['date_to', 'To date', 'date'],
   ['min_price', 'Min price', 'number'], ['max_price', 'Max price', 'number'],
 ]
@@ -26,16 +26,11 @@ export default function SearchFilters({ onSearch }) {
       {FIELDS.map(([key, label, type]) => (
         <label key={key} className="field">
           {label}
-          {type === 'select' ? (
-            <select value={filters[key]} onChange={set(key)}>
-              <option value="">All categories</option>
-              {CATEGORIES.map((item) => <option key={item} value={item} className="capitalize">{item}</option>)}
-            </select>
-          ) : (
-            <input type={type} min={type === 'number' ? 0 : undefined} value={filters[key]} onChange={set(key)} />
-          )}
+          <input type={type} min={type === 'number' ? 0 : undefined} value={filters[key]} onChange={set(key)}
+            list={key === 'category' ? 'category-filter' : undefined} />
         </label>
       ))}
+      <datalist id="category-filter">{CATEGORIES.map((item) => <option key={item} value={item} />)}</datalist>
       <div className="flex items-end gap-2">
         <button className="btn-primary flex-1">Search</button>
         <button type="button" className="btn-secondary" onClick={clear}>Clear</button>

@@ -56,7 +56,7 @@ export default function BookingModal({ event, onClose, onBooked }) {
             <label className="field">
               Number of tickets
               <input autoFocus type="number" inputMode="numeric" min="1" max={event.seats_available}
-                value={tickets} onChange={(e) => setTickets(e.target.value)} />
+                value={tickets} onChange={(e) => { setTickets(e.target.value); setError('') }} />
             </label>
             <p className="flex justify-between">
               <span>Total</span>
