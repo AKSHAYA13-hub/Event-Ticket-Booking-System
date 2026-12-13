@@ -1,3 +1,6 @@
+from app.routers import auth
+app.include_router(auth.router)
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
