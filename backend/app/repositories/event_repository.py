@@ -44,3 +44,16 @@ class EventRepository:
         self.db.execute(
             update(Event).where(Event.id == event_id).values(seats_available=Event.seats_available + delta)
         )
+
+    def reserve_seats(self, event_id: int, tickets: int) -> float | None:
+        """Takes seats only if enough remain and the event has not started.
+
+        The check and the decrement are one SQL statement, so two requests can never
+        both take the last seat. Returns the ticket price, or None. Caller commits.
+        """
+        return self.db.execute(
+            update(Event)
+            .where(Event.id == event_id, Event.seats_available >= tickets, Event.date_time > utc_now())
+            .values(seats_available=Event.seats_available - tickets)
+            .returning(Event.ticket_price)
+        ).scalar_one_or_none()
