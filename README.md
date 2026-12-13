@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Showgate: Event Ticket Booking System
 
 A full-stack app where users find events and book tickets, and admins manage events and seats. Built test-first for the Incubyte TDD kata.
@@ -190,3 +191,7 @@ Errors: 401 not logged in, 403 not allowed, 404 missing, 409 rule conflict (sold
 > _To be written by me before submission: how AI changed my workflow, what I checked or changed myself, and what I learned._
 
 The conversation history is in [`prompts/`](prompts/).
+=======
+# Event-Ticket-Booking-System
+Event Ticket Booking System using React and FastAPI
+>>>>>>> 8e93a58dd4bc9520ba6e338b1ab7033827019f6c
