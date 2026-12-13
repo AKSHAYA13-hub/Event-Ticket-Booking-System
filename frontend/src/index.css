@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #221c45;
+  --color-sun: #ffbe0b;
+  --color-paper: #f1f0f7;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}
+
+body { @apply bg-paper text-ink min-h-screen antialiased; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink; }
+  .btn-primary { @apply btn bg-sun text-ink hover:brightness-95 disabled:bg-slate-200 disabled:text-slate-500; }
+  .btn-secondary { @apply btn border border-ink/25 bg-white hover:bg-ink/5; }
+  .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+  .input { @apply rounded-lg border border-ink/25 bg-white px-3 py-2 text-base focus:outline-2 focus:outline-ink; }
+  .field { @apply flex min-w-0 flex-col gap-1 text-sm font-medium; }
+  .field input, .field select { @apply input w-full min-w-0 font-normal; }
+  .ticket-tear { @apply border-l-2 border-dashed border-ink/20; }
+}
